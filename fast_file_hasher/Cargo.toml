@@ -9,3 +9,6 @@ rayon = "1.8"
 walkdir = "2.5"
 rusqlite = { version = "0.37.0", features = ["bundled"] }
 anyhow = "1.0"
+num_cpus = "1.16"
+memmap2 = "0.9"
+crossbeam = "0.8"
