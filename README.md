@@ -91,6 +91,19 @@ The `std` feature flag enables the `HashMap`/`HashSet` container convenience typ
 default-features = false
 ```
 
+## Binary
+```
+cargo run -p fast_file_hasher -- <file_path>
+```
+or
+```
+cargo build -p fast_file_hasher --release
+```
+and then
+```
+fast_file_hasher <file_path>
+```
+
 ### `hybrid` (experimental)
 
 The `hybrid` feature flag enables a hybrid implementation of GxHash. This is disabled by default. When `hybrid` feature is enabled and for CPUs that supports it, GxHash will use wider registers and instructions (`VAES` + `AVX2`), which can lead to a throughput increase for large inputs. This preserves hashes stability, meaning that hashes generated with or without the `hybrid` feature are the same for a given input and seed.

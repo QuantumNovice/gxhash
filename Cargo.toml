@@ -73,3 +73,11 @@ harness = false
 
 [[example]]
 name = "hello_world"
+
+
+[[bin]]
+name = "fast_file_hasher"
+path = "fast_file_hasher/src/main.rs"
+
+[workspace]
+members = ["fast_file_hasher"]
