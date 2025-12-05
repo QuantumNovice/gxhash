@@ -1,0 +1,11 @@
+[package]
+name = "fast_file_hasher"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+gxhash = "3"
+rayon = "1.8"
+walkdir = "2.5"
+rusqlite = { version = "0.37.0", features = ["bundled"] }
+anyhow = "1.0"
