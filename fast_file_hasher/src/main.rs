@@ -60,7 +60,8 @@ fn main() -> Result<()> {
         .unwrap();
 
     let (tx_db, rx_db) = unbounded::<(String, String)>();
-    std::thread::spawn(move || db_worker(rx_db));
+
+    let db_handle = std::thread::spawn(move || db_worker(rx_db));
 
     let folder = std::env::args().nth(1).expect("path required");
 
@@ -76,9 +77,9 @@ fn main() -> Result<()> {
     let b = processed_bytes.clone();
     let f = processed_files.clone();
 
-    std::thread::spawn(move || {
+    // reporting thread
+    let stats_handle = std::thread::spawn(move || {
         let start = Instant::now();
-        let mut last = Instant::now();
         let mut last_bytes = 0;
 
         loop {
@@ -101,14 +102,11 @@ fn main() -> Result<()> {
                 total_b as f64 / 1024.0 / 1024.0
             );
 
-            if elapsed > 5 && new_b == 0 {
-                break;
-            }
-
-            last = Instant::now();
+            if std::thread::panicking() { break; }
         }
     });
 
+    // hashing
     files.par_iter().for_each(|path| {
         if let Some((hash, size)) = hash_file_parallel(path) {
             processed_bytes.fetch_add(size, Ordering::Relaxed);
@@ -117,8 +115,10 @@ fn main() -> Result<()> {
         }
     });
 
-    drop(tx_db);
+    drop(tx_db);                // end DB input channel
+    db_handle.join().unwrap();  // wait for DB commit
+    stats_handle.thread().unpark(); // stop stats
+    println!("all committed");
 
-    println!("scan complete");
     Ok(())
 }
